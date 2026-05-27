@@ -1,22 +1,34 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Skin Health Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: users
+    description: User profile operations
+  - name: quiz
+    description: Skin quiz operations
+  - name: products
+    description: Skincare product operations
+  - name: routines
+    description: Skincare routine operations
+  - name: consultations
+    description: Expert consultation operations
+  - name: progress
+    description: Skin progress tracking
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +36,386 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: registerUser
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+
+  /auth/login:
+    post:
+      operationId: loginUser
+      tags: [auth]
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+
+  /users/me:
+    get:
+      operationId: getMyProfile
+      tags: [users]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+    patch:
+      operationId: updateMyProfile
+      tags: [users]
+      summary: Update current user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserProfileUpdate"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /quiz/questions:
+    get:
+      operationId: getQuizQuestions
+      tags: [quiz]
+      summary: Get all skin quiz questions
+      responses:
+        "200":
+          description: List of quiz questions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/QuizQuestion"
+
+  /quiz/submit:
+    post:
+      operationId: submitQuiz
+      tags: [quiz]
+      summary: Submit quiz answers and get skin analysis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuizSubmission"
+      responses:
+        "200":
+          description: Skin analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SkinAnalysis"
+
+  /quiz/analysis:
+    get:
+      operationId: getMyAnalysis
+      tags: [quiz]
+      summary: Get current user's latest skin analysis
+      responses:
+        "200":
+          description: Skin analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SkinAnalysis"
+
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      summary: List all skincare products
+      parameters:
+        - in: query
+          name: category
+          schema:
+            type: string
+        - in: query
+          name: skinType
+          schema:
+            type: string
+        - in: query
+          name: concern
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  /products/recommended:
+    get:
+      operationId: getRecommendedProducts
+      tags: [products]
+      summary: Get products recommended for the current user based on their skin analysis
+      responses:
+        "200":
+          description: Recommended products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags: [products]
+      summary: Get a product by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Product details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "404":
+          description: Not found
+
+  /routines:
+    get:
+      operationId: listRoutines
+      tags: [routines]
+      summary: Get user's skincare routines
+      responses:
+        "200":
+          description: List of routines
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Routine"
+    post:
+      operationId: createRoutine
+      tags: [routines]
+      summary: Create a new routine
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoutineInput"
+      responses:
+        "201":
+          description: Created routine
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Routine"
+
+  /routines/{id}:
+    get:
+      operationId: getRoutine
+      tags: [routines]
+      summary: Get a routine by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Routine details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Routine"
+    patch:
+      operationId: updateRoutine
+      tags: [routines]
+      summary: Update a routine
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoutineUpdate"
+      responses:
+        "200":
+          description: Updated routine
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Routine"
+    delete:
+      operationId: deleteRoutine
+      tags: [routines]
+      summary: Delete a routine
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /routines/generate:
+    post:
+      operationId: generateRoutine
+      tags: [routines]
+      summary: Auto-generate a routine based on user's skin analysis
+      responses:
+        "200":
+          description: Generated routine
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Routine"
+
+  /consultations:
+    get:
+      operationId: listConsultations
+      tags: [consultations]
+      summary: List user's consultations
+      responses:
+        "200":
+          description: List of consultations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Consultation"
+    post:
+      operationId: bookConsultation
+      tags: [consultations]
+      summary: Book a new consultation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConsultationInput"
+      responses:
+        "201":
+          description: Booked consultation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Consultation"
+
+  /consultations/{id}:
+    get:
+      operationId: getConsultation
+      tags: [consultations]
+      summary: Get a consultation by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Consultation details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Consultation"
+
+  /progress:
+    get:
+      operationId: listProgressEntries
+      tags: [progress]
+      summary: Get user's skin progress entries
+      responses:
+        "200":
+          description: Progress entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProgressEntry"
+    post:
+      operationId: createProgressEntry
+      tags: [progress]
+      summary: Add a new progress entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProgressInput"
+      responses:
+        "201":
+          description: Created progress entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgressEntry"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [users]
+      summary: Get dashboard summary stats for the current user
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +423,311 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    RegisterInput:
+      type: object
+      required: [email, password, fullName]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+        fullName:
+          type: string
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/UserProfile"
+
+    UserProfile:
+      type: object
+      required: [id, email, fullName, createdAt]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        fullName:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+        skinType:
+          type: ["string", "null"]
+        skinConcerns:
+          type: array
+          items:
+            type: string
+        age:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    UserProfileUpdate:
+      type: object
+      properties:
+        fullName:
+          type: string
+        avatarUrl:
+          type: string
+        age:
+          type: integer
+
+    QuizQuestion:
+      type: object
+      required: [id, question, category, options]
+      properties:
+        id:
+          type: integer
+        question:
+          type: string
+        category:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+
+    QuizSubmission:
+      type: object
+      required: [answers]
+      properties:
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuizAnswer"
+
+    QuizAnswer:
+      type: object
+      required: [questionId, answer]
+      properties:
+        questionId:
+          type: integer
+        answer:
+          type: string
+
+    SkinAnalysis:
+      type: object
+      required: [id, skinType, concerns, recommendations, score, createdAt]
+      properties:
+        id:
+          type: integer
+        skinType:
+          type: string
+        concerns:
+          type: array
+          items:
+            type: string
+        recommendations:
+          type: array
+          items:
+            type: string
+        score:
+          type: integer
+        createdAt:
+          type: string
+
+    Product:
+      type: object
+      required: [id, name, brand, category, description, price, imageUrl, skinTypes, concerns, rating, reviewCount]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        brand:
+          type: string
+        category:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        imageUrl:
+          type: string
+        skinTypes:
+          type: array
+          items:
+            type: string
+        concerns:
+          type: array
+          items:
+            type: string
+        rating:
+          type: number
+        reviewCount:
+          type: integer
+        ingredients:
+          type: array
+          items:
+            type: string
+
+    Routine:
+      type: object
+      required: [id, name, timeOfDay, steps, isActive, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        timeOfDay:
+          type: string
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoutineStep"
+        isActive:
+          type: boolean
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    RoutineStep:
+      type: object
+      required: [order, productId, productName, instruction]
+      properties:
+        order:
+          type: integer
+        productId:
+          type: ["integer", "null"]
+        productName:
+          type: string
+        instruction:
+          type: string
+
+    RoutineInput:
+      type: object
+      required: [name, timeOfDay, steps]
+      properties:
+        name:
+          type: string
+        timeOfDay:
+          type: string
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoutineStep"
+        notes:
+          type: string
+
+    RoutineUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        timeOfDay:
+          type: string
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoutineStep"
+        isActive:
+          type: boolean
+        notes:
+          type: string
+
+    Consultation:
+      type: object
+      required: [id, expertName, expertSpecialty, scheduledAt, status, createdAt]
+      properties:
+        id:
+          type: integer
+        expertName:
+          type: string
+        expertSpecialty:
+          type: string
+        scheduledAt:
+          type: string
+        status:
+          type: string
+        notes:
+          type: ["string", "null"]
+        meetingUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    ConsultationInput:
+      type: object
+      required: [expertName, expertSpecialty, scheduledAt]
+      properties:
+        expertName:
+          type: string
+        expertSpecialty:
+          type: string
+        scheduledAt:
+          type: string
+        notes:
+          type: string
+
+    ProgressEntry:
+      type: object
+      required: [id, overallScore, hydration, clarity, texture, notes, createdAt]
+      properties:
+        id:
+          type: integer
+        overallScore:
+          type: integer
+        hydration:
+          type: integer
+        clarity:
+          type: integer
+        texture:
+          type: integer
+        photoUrl:
+          type: ["string", "null"]
+        notes:
+          type: string
+        createdAt:
+          type: string
+
+    ProgressInput:
+      type: object
+      required: [overallScore, hydration, clarity, texture]
+      properties:
+        overallScore:
+          type: integer
+        hydration:
+          type: integer
+        clarity:
+          type: integer
+        texture:
+          type: integer
+        photoUrl:
+          type: string
+        notes:
+          type: string
+
+    DashboardSummary:
+      type: object
+      required: [skinScore, streakDays, routinesCount, consultationsCount, latestAnalysis, recentProgress]
+      properties:
+        skinScore:
+          type: ["integer", "null"]
+        streakDays:
+          type: integer
+        routinesCount:
+          type: integer
+        consultationsCount:
+          type: integer
+        latestAnalysis:
+          $ref: "#/components/schemas/SkinAnalysis"
+        recentProgress:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProgressEntry"
