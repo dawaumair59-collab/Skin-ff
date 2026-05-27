@@ -1,0 +1,176 @@
+Add Prisma database schema for a skincare e-commerce platform.
+
+Create these models in prisma/schema.prisma:
+
+model User {
+  id            String   @id @default(uuid())
+  supabaseId    String   @unique
+  name          String
+  email         String   @unique
+  phone         String?
+  role          Role     @default(USER)
+  skinType      String?
+  skinConcerns  String[]
+  createdAt     DateTime @default(now())
+  orders        Order[]
+  skinTests     SkinTestResult[]
+  reviews       Review[]
+  cart          Cart?
+}
+
+model SkinTestResult {
+  id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id])
+  skinType        String
+  concerns        String[]
+  sleepHours      String
+  stressLevel     String
+  digestion       String
+  pollution       String
+  sunExposure     String
+  currentRoutine  String
+  recommendedKitId String?
+  createdAt       DateTime @default(now())
+}
+
+model Product {
+  id            String    @id @default(uuid())
+  name          String
+  description   String
+  price         Float
+  originalPrice Float
+  category      Category
+  concerns      String[]
+  images        String[]
+  stock         Int       @default(100)
+  isActive      Boolean   @default(true)
+  rating        Float     @default(4.5)
+  reviewCount   Int       @default(0)
+  createdAt     DateTime  @default(now())
+  reviews       Review[]
+  kitProducts   KitProduct[]
+  cartItems     CartItem[]
+  orderItems    OrderItem[]
+}
+
+model Kit {
+  id            String       @id @default(uuid())
+  name          String
+  description   String
+  price         Float
+  originalPrice Float
+  concern       String
+  products      KitProduct[]
+  isActive      Boolean      @default(true)
+}
+
+model KitProduct {
+  id        String  @id @default(uuid())
+  kitId     String
+  productId String
+  kit       Kit     @relation(fields: [kitId], references: [id])
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+model Order {
+  id            String      @id @default(uuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id])
+  items         OrderItem[]
+  totalAmount   Float
+  status        OrderStatus @default(PENDING)
+  address       Json
+  paymentStatus String      @default("pending")
+  createdAt     DateTime    @default(now())
+}
+
+model OrderItem {
+  id        String  @id @default(uuid())
+  orderId   String
+  productId String
+  order     Order   @relation(fields: [orderId], references: [id])
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  price     Float
+}
+
+model Review {
+  id          String   @id @default(uuid())
+  userId      String
+  productId   String
+  user        User     @relation(fields: [userId], references: [id])
+  product     Product  @relation(fields: [productId], references: [id])
+  rating      Int
+  comment     String
+  beforePhoto String?
+  afterPhoto  String?
+  isVerified  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+model Cart {
+  id        String     @id @default(uuid())
+  userId    String     @unique
+  user      User       @relation(fields: [userId], references: [id])
+  items     CartItem[]
+  updatedAt DateTime   @updatedAt
+}
+
+model CartItem {
+  id        String  @id @default(uuid())
+  cartId    String
+  productId String
+  cart      Cart    @relation(fields: [cartId], references: [id])
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int     @default(1)
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum Category {
+  SERUM
+  MOISTURIZER
+  CLEANSER
+  SUNSCREEN
+  SUPPLEMENT
+  OIL
+  MASK
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+Also update prisma/schema.prisma datasource:
+datasource db {
+  provider  = "postgresql"
+  url       = env("SUPABASE_DATABASE")
+  directUrl = env("SUPABASE_DATABASE")
+}
+
+Then:
+1. Run: npx prisma migrate dev --name init
+2. Create prisma/seed.js with:
+   - 10 sample skincare products
+     (2 serums, 2 moisturizers, 2 cleansers, 
+      2 sunscreens, 2 supplements)
+   - 4 kits:
+     * Acne Control Kit (₹1999)
+     * Glow & Pigmentation Kit (₹2499)
+     * Anti-Aging Kit (₹2999)
+     * Sensitive Skin Kit (₹1799)
+   - 1 admin user:
+     email: admin@skinplatform.com
+     name: Admin
+3. Run: npx prisma db seed
+
+Use Indian prices (₹) for all products.
+Products price range: ₹299 to ₹899.

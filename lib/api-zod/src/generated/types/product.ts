@@ -13,10 +13,13 @@ export interface Product {
   category: string;
   description: string;
   price: number;
+  /** @nullable */
+  originalPrice?: number | null;
   imageUrl: string;
   skinTypes: string[];
   concerns: string[];
   rating: number;
   reviewCount: number;
+  stock?: number;
   ingredients?: string[];
 }

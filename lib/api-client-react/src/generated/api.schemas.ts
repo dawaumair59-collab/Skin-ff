@@ -77,12 +77,119 @@ export interface Product {
   category: string;
   description: string;
   price: number;
+  /** @nullable */
+  originalPrice?: number | null;
   imageUrl: string;
   skinTypes: string[];
   concerns: string[];
   rating: number;
   reviewCount: number;
+  stock?: number;
   ingredients?: string[];
+}
+
+export type KitProductsItem = { [key: string]: unknown };
+
+export interface Kit {
+  id: number;
+  name: string;
+  description: string;
+  price: number;
+  /** @nullable */
+  originalPrice?: number | null;
+  concern: string;
+  imageUrl: string;
+  isActive: boolean;
+  products: KitProductsItem[];
+}
+
+export interface CartItem {
+  id: number;
+  quantity: number;
+  type: string;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  kitId?: number | null;
+  name: string;
+  brand?: string;
+  price: number;
+  imageUrl: string;
+}
+
+export interface Cart {
+  cartId: number;
+  items: CartItem[];
+  total: number;
+}
+
+export interface CartItemInput {
+  productId?: number;
+  kitId?: number;
+  quantity?: number;
+}
+
+export interface CartItemUpdate {
+  quantity: number;
+}
+
+export interface OrderItem {
+  id: number;
+  name: string;
+  quantity: number;
+  price: number;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  kitId?: number | null;
+}
+
+export type OrderAddress = { [key: string]: unknown };
+
+export interface Order {
+  id: number;
+  totalAmount: number;
+  status: string;
+  paymentStatus: string;
+  address: OrderAddress;
+  items: OrderItem[];
+  createdAt: string;
+}
+
+export type PlaceOrderInputAddress = {
+  fullName: string;
+  line1: string;
+  line2?: string;
+  city: string;
+  state: string;
+  pincode: string;
+  phone: string;
+};
+
+export interface PlaceOrderInput {
+  address: PlaceOrderInputAddress;
+}
+
+export interface Review {
+  id: number;
+  userId: number;
+  productId: number;
+  rating: number;
+  comment: string;
+  /** @nullable */
+  beforePhoto?: string | null;
+  /** @nullable */
+  afterPhoto?: string | null;
+  isVerified: boolean;
+  userName: string;
+  createdAt: string;
+}
+
+export interface ReviewInput {
+  rating: number;
+  comment: string;
+  beforePhoto?: string;
+  afterPhoto?: string;
 }
 
 export interface RoutineStep {

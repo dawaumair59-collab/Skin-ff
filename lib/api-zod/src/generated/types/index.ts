@@ -7,12 +7,23 @@
  */
 
 export * from './authResponse';
+export * from './cart';
+export * from './cartItem';
+export * from './cartItemInput';
+export * from './cartItemUpdate';
 export * from './consultation';
 export * from './consultationInput';
 export * from './dashboardSummary';
 export * from './healthStatus';
+export * from './kit';
+export * from './kitProductsItem';
 export * from './listProductsParams';
 export * from './loginInput';
+export * from './order';
+export * from './orderAddress';
+export * from './orderItem';
+export * from './placeOrderInput';
+export * from './placeOrderInputAddress';
 export * from './product';
 export * from './progressEntry';
 export * from './progressInput';
@@ -20,6 +31,8 @@ export * from './quizAnswer';
 export * from './quizQuestion';
 export * from './quizSubmission';
 export * from './registerInput';
+export * from './review';
+export * from './reviewInput';
 export * from './routine';
 export * from './routineInput';
 export * from './routineStep';

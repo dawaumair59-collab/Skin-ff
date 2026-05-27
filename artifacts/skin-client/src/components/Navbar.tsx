@@ -2,23 +2,36 @@ import { Link, useLocation } from "wouter";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  LayoutDashboard, Package, BookOpen, Calendar,
-  TrendingUp, User, LogOut, Leaf, Menu, X,
+  LayoutDashboard, ShoppingBag, BookOpen, Calendar,
+  TrendingUp, User, LogOut, Leaf, Menu, X, ShoppingCart, Package,
 } from "lucide-react";
 import { useState } from "react";
+import { useGetCart, getGetCartQueryKey } from "@workspace/api-client-react";
 
 const navItems = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/products", label: "Products", icon: Package },
+  { to: "/shop", label: "Shop", icon: ShoppingBag },
   { to: "/routines", label: "Routines", icon: BookOpen },
   { to: "/consultations", label: "Consultations", icon: Calendar },
   { to: "/progress", label: "Progress", icon: TrendingUp },
 ];
+
+function CartBadge() {
+  const { data: cart } = useGetCart({ query: { queryKey: getGetCartQueryKey(), staleTime: 1000 * 60 } });
+  const count = (cart?.items ?? []).reduce((s, i) => s + i.quantity, 0);
+  if (!count) return null;
+  return (
+    <Badge className="absolute -top-1.5 -right-1.5 h-4 min-w-[1rem] px-0.5 text-[10px] flex items-center justify-center bg-primary text-primary-foreground border-background border-2">
+      {count > 9 ? "9+" : count}
+    </Badge>
+  );
+}
 
 export function Navbar() {
   const { user, logout } = useAuth();
@@ -43,7 +56,7 @@ export function Navbar() {
                   variant="ghost"
                   size="sm"
                   className={`gap-2 text-sm font-medium transition-colors ${
-                    location === to
+                    location === to || (to === "/shop" && location.startsWith("/products"))
                       ? "text-primary bg-primary/8"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
@@ -56,7 +69,15 @@ export function Navbar() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            {/* Cart icon */}
+            <Link to="/cart">
+              <Button variant="ghost" size="icon" className="relative" data-testid="nav-cart">
+                <ShoppingCart className="h-5 w-5 text-muted-foreground" />
+                <CartBadge />
+              </Button>
+            </Link>
+
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="sm" className="gap-2 hidden md:flex" data-testid="nav-user-menu">
@@ -70,6 +91,11 @@ export function Navbar() {
                 <DropdownMenuItem asChild>
                   <Link to="/profile" className="flex items-center gap-2 cursor-pointer">
                     <User className="h-4 w-4" /> Profile
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/orders" className="flex items-center gap-2 cursor-pointer">
+                    <Package className="h-4 w-4" /> My orders
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
@@ -102,6 +128,16 @@ export function Navbar() {
                 </Button>
               </Link>
             ))}
+            <Link to="/cart" onClick={() => setMobileOpen(false)}>
+              <Button variant="ghost" size="sm" className={`w-full justify-start gap-3 ${location === "/cart" ? "text-primary bg-primary/8" : "text-muted-foreground"}`}>
+                <ShoppingCart className="h-4 w-4" /> Cart
+              </Button>
+            </Link>
+            <Link to="/orders" onClick={() => setMobileOpen(false)}>
+              <Button variant="ghost" size="sm" className={`w-full justify-start gap-3 ${location === "/orders" ? "text-primary bg-primary/8" : "text-muted-foreground"}`}>
+                <Package className="h-4 w-4" /> My orders
+              </Button>
+            </Link>
             <div className="border-t border-border/60 pt-2 mt-2">
               <Button variant="ghost" size="sm" className="w-full justify-start gap-3 text-destructive" onClick={logout}>
                 <LogOut className="h-4 w-4" /> Sign out

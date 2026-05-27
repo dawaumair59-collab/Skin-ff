@@ -23,6 +23,10 @@ tags:
     description: Expert consultation operations
   - name: progress
     description: Skin progress tracking
+  - name: cart
+    description: Shopping cart operations
+  - name: orders
+    description: Order management
 paths:
   /healthz:
     get:
@@ -403,6 +407,216 @@ paths:
               schema:
                 $ref: "#/components/schemas/ProgressEntry"
 
+  /kits:
+    get:
+      operationId: listKits
+      tags: [products]
+      summary: List all skincare kits
+      responses:
+        "200":
+          description: List of kits
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Kit"
+
+  /kits/{id}:
+    get:
+      operationId: getKit
+      tags: [products]
+      summary: Get a kit by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Kit details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Kit"
+
+  /cart:
+    get:
+      operationId: getCart
+      tags: [cart]
+      summary: Get current user's cart
+      responses:
+        "200":
+          description: Cart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+    delete:
+      operationId: clearCart
+      tags: [cart]
+      summary: Clear the cart
+      responses:
+        "204":
+          description: Cleared
+
+  /cart/items:
+    post:
+      operationId: addToCart
+      tags: [cart]
+      summary: Add item to cart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CartItemInput"
+      responses:
+        "200":
+          description: Updated cart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+
+  /cart/items/{id}:
+    patch:
+      operationId: updateCartItem
+      tags: [cart]
+      summary: Update cart item quantity
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CartItemUpdate"
+      responses:
+        "200":
+          description: Updated cart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+    delete:
+      operationId: removeCartItem
+      tags: [cart]
+      summary: Remove item from cart
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated cart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+
+  /orders:
+    get:
+      operationId: listOrders
+      tags: [orders]
+      summary: List user's orders
+      responses:
+        "200":
+          description: Orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+    post:
+      operationId: placeOrder
+      tags: [orders]
+      summary: Place an order from the cart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlaceOrderInput"
+      responses:
+        "201":
+          description: Order placed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      tags: [orders]
+      summary: Get an order by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Order details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /products/{id}/reviews:
+    get:
+      operationId: listProductReviews
+      tags: [products]
+      summary: List reviews for a product
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Reviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+    post:
+      operationId: createReview
+      tags: [products]
+      summary: Create a review for a product
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewInput"
+      responses:
+        "201":
+          description: Review created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
   /dashboard/summary:
     get:
       operationId: getDashboardSummary
@@ -557,6 +771,8 @@ components:
           type: string
         price:
           type: number
+        originalPrice:
+          type: ["number", "null"]
         imageUrl:
           type: string
         skinTypes:
@@ -571,10 +787,189 @@ components:
           type: number
         reviewCount:
           type: integer
+        stock:
+          type: integer
         ingredients:
           type: array
           items:
             type: string
+
+    Kit:
+      type: object
+      required: [id, name, description, price, concern, imageUrl, isActive, products]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        originalPrice:
+          type: ["number", "null"]
+        concern:
+          type: string
+        imageUrl:
+          type: string
+        isActive:
+          type: boolean
+        products:
+          type: array
+          items:
+            type: object
+
+    CartItem:
+      type: object
+      required: [id, quantity, type, name, price, imageUrl]
+      properties:
+        id:
+          type: integer
+        quantity:
+          type: integer
+        type:
+          type: string
+        productId:
+          type: ["integer", "null"]
+        kitId:
+          type: ["integer", "null"]
+        name:
+          type: string
+        brand:
+          type: string
+        price:
+          type: number
+        imageUrl:
+          type: string
+
+    Cart:
+      type: object
+      required: [cartId, items, total]
+      properties:
+        cartId:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CartItem"
+        total:
+          type: number
+
+    CartItemInput:
+      type: object
+      properties:
+        productId:
+          type: integer
+        kitId:
+          type: integer
+        quantity:
+          type: integer
+
+    CartItemUpdate:
+      type: object
+      required: [quantity]
+      properties:
+        quantity:
+          type: integer
+
+    OrderItem:
+      type: object
+      required: [id, name, quantity, price]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        quantity:
+          type: integer
+        price:
+          type: number
+        productId:
+          type: ["integer", "null"]
+        kitId:
+          type: ["integer", "null"]
+
+    Order:
+      type: object
+      required: [id, totalAmount, status, paymentStatus, address, items, createdAt]
+      properties:
+        id:
+          type: integer
+        totalAmount:
+          type: number
+        status:
+          type: string
+        paymentStatus:
+          type: string
+        address:
+          type: object
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+        createdAt:
+          type: string
+
+    PlaceOrderInput:
+      type: object
+      required: [address]
+      properties:
+        address:
+          type: object
+          required: [fullName, line1, city, state, pincode, phone]
+          properties:
+            fullName:
+              type: string
+            line1:
+              type: string
+            line2:
+              type: string
+            city:
+              type: string
+            state:
+              type: string
+            pincode:
+              type: string
+            phone:
+              type: string
+
+    Review:
+      type: object
+      required: [id, userId, productId, rating, comment, isVerified, userName, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        productId:
+          type: integer
+        rating:
+          type: integer
+        comment:
+          type: string
+        beforePhoto:
+          type: ["string", "null"]
+        afterPhoto:
+          type: ["string", "null"]
+        isVerified:
+          type: boolean
+        userName:
+          type: string
+        createdAt:
+          type: string
+
+    ReviewInput:
+      type: object
+      required: [rating, comment]
+      properties:
+        rating:
+          type: integer
+        comment:
+          type: string
+        beforePhoto:
+          type: string
+        afterPhoto:
+          type: string
 
     Routine:
       type: object

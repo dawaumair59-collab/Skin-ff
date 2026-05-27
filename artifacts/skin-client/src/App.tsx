@@ -9,8 +9,11 @@ import Login from "@/pages/Login";
 import Register from "@/pages/Register";
 import Quiz from "@/pages/Quiz";
 import Dashboard from "@/pages/Dashboard";
+import Shop from "@/pages/Shop";
 import Products from "@/pages/Products";
 import ProductDetail from "@/pages/ProductDetail";
+import Cart from "@/pages/Cart";
+import Orders from "@/pages/Orders";
 import Routines from "@/pages/Routines";
 import Consultations from "@/pages/Consultations";
 import Progress from "@/pages/Progress";
@@ -38,8 +41,17 @@ function Router() {
       <Route path="/dashboard">
         <PrivateRoute><Dashboard /></PrivateRoute>
       </Route>
+      <Route path="/shop">
+        <PrivateRoute><Shop /></PrivateRoute>
+      </Route>
+      <Route path="/cart">
+        <PrivateRoute><Cart /></PrivateRoute>
+      </Route>
+      <Route path="/orders">
+        <PrivateRoute><Orders /></PrivateRoute>
+      </Route>
       <Route path="/products/:id">
-        {(params) => (
+        {() => (
           <PrivateRoute><ProductDetail /></PrivateRoute>
         )}
       </Route>

@@ -146,11 +146,13 @@ export const ListProductsResponseItem = zod.object({
   "category": zod.string(),
   "description": zod.string(),
   "price": zod.number(),
+  "originalPrice": zod.number().nullish(),
   "imageUrl": zod.string(),
   "skinTypes": zod.array(zod.string()),
   "concerns": zod.array(zod.string()),
   "rating": zod.number(),
   "reviewCount": zod.number(),
+  "stock": zod.number().optional(),
   "ingredients": zod.array(zod.string()).optional()
 })
 export const ListProductsResponse = zod.array(ListProductsResponseItem)
@@ -166,11 +168,13 @@ export const GetRecommendedProductsResponseItem = zod.object({
   "category": zod.string(),
   "description": zod.string(),
   "price": zod.number(),
+  "originalPrice": zod.number().nullish(),
   "imageUrl": zod.string(),
   "skinTypes": zod.array(zod.string()),
   "concerns": zod.array(zod.string()),
   "rating": zod.number(),
   "reviewCount": zod.number(),
+  "stock": zod.number().optional(),
   "ingredients": zod.array(zod.string()).optional()
 })
 export const GetRecommendedProductsResponse = zod.array(GetRecommendedProductsResponseItem)
@@ -190,11 +194,13 @@ export const GetProductResponse = zod.object({
   "category": zod.string(),
   "description": zod.string(),
   "price": zod.number(),
+  "originalPrice": zod.number().nullish(),
   "imageUrl": zod.string(),
   "skinTypes": zod.array(zod.string()),
   "concerns": zod.array(zod.string()),
   "rating": zod.number(),
   "reviewCount": zod.number(),
+  "stock": zod.number().optional(),
   "ingredients": zod.array(zod.string()).optional()
 })
 
@@ -393,6 +399,249 @@ export const CreateProgressEntryBody = zod.object({
   "texture": zod.number(),
   "photoUrl": zod.string().optional(),
   "notes": zod.string().optional()
+})
+
+
+/**
+ * @summary List all skincare kits
+ */
+export const ListKitsResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "price": zod.number(),
+  "originalPrice": zod.number().nullish(),
+  "concern": zod.string(),
+  "imageUrl": zod.string(),
+  "isActive": zod.boolean(),
+  "products": zod.array(zod.object({
+
+}).passthrough())
+})
+export const ListKitsResponse = zod.array(ListKitsResponseItem)
+
+
+/**
+ * @summary Get a kit by ID
+ */
+export const GetKitParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetKitResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "price": zod.number(),
+  "originalPrice": zod.number().nullish(),
+  "concern": zod.string(),
+  "imageUrl": zod.string(),
+  "isActive": zod.boolean(),
+  "products": zod.array(zod.object({
+
+}).passthrough())
+})
+
+
+/**
+ * @summary Get current user's cart
+ */
+export const GetCartResponse = zod.object({
+  "cartId": zod.number(),
+  "items": zod.array(zod.object({
+  "id": zod.number(),
+  "quantity": zod.number(),
+  "type": zod.string(),
+  "productId": zod.number().nullish(),
+  "kitId": zod.number().nullish(),
+  "name": zod.string(),
+  "brand": zod.string().optional(),
+  "price": zod.number(),
+  "imageUrl": zod.string()
+})),
+  "total": zod.number()
+})
+
+
+/**
+ * @summary Add item to cart
+ */
+export const AddToCartBody = zod.object({
+  "productId": zod.number().optional(),
+  "kitId": zod.number().optional(),
+  "quantity": zod.number().optional()
+})
+
+export const AddToCartResponse = zod.object({
+  "cartId": zod.number(),
+  "items": zod.array(zod.object({
+  "id": zod.number(),
+  "quantity": zod.number(),
+  "type": zod.string(),
+  "productId": zod.number().nullish(),
+  "kitId": zod.number().nullish(),
+  "name": zod.string(),
+  "brand": zod.string().optional(),
+  "price": zod.number(),
+  "imageUrl": zod.string()
+})),
+  "total": zod.number()
+})
+
+
+/**
+ * @summary Update cart item quantity
+ */
+export const UpdateCartItemParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateCartItemBody = zod.object({
+  "quantity": zod.number()
+})
+
+export const UpdateCartItemResponse = zod.object({
+  "cartId": zod.number(),
+  "items": zod.array(zod.object({
+  "id": zod.number(),
+  "quantity": zod.number(),
+  "type": zod.string(),
+  "productId": zod.number().nullish(),
+  "kitId": zod.number().nullish(),
+  "name": zod.string(),
+  "brand": zod.string().optional(),
+  "price": zod.number(),
+  "imageUrl": zod.string()
+})),
+  "total": zod.number()
+})
+
+
+/**
+ * @summary Remove item from cart
+ */
+export const RemoveCartItemParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const RemoveCartItemResponse = zod.object({
+  "cartId": zod.number(),
+  "items": zod.array(zod.object({
+  "id": zod.number(),
+  "quantity": zod.number(),
+  "type": zod.string(),
+  "productId": zod.number().nullish(),
+  "kitId": zod.number().nullish(),
+  "name": zod.string(),
+  "brand": zod.string().optional(),
+  "price": zod.number(),
+  "imageUrl": zod.string()
+})),
+  "total": zod.number()
+})
+
+
+/**
+ * @summary List user's orders
+ */
+export const ListOrdersResponseItem = zod.object({
+  "id": zod.number(),
+  "totalAmount": zod.number(),
+  "status": zod.string(),
+  "paymentStatus": zod.string(),
+  "address": zod.object({
+
+}).passthrough(),
+  "items": zod.array(zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "quantity": zod.number(),
+  "price": zod.number(),
+  "productId": zod.number().nullish(),
+  "kitId": zod.number().nullish()
+})),
+  "createdAt": zod.string()
+})
+export const ListOrdersResponse = zod.array(ListOrdersResponseItem)
+
+
+/**
+ * @summary Place an order from the cart
+ */
+export const PlaceOrderBody = zod.object({
+  "address": zod.object({
+  "fullName": zod.string(),
+  "line1": zod.string(),
+  "line2": zod.string().optional(),
+  "city": zod.string(),
+  "state": zod.string(),
+  "pincode": zod.string(),
+  "phone": zod.string()
+})
+})
+
+
+/**
+ * @summary Get an order by ID
+ */
+export const GetOrderParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetOrderResponse = zod.object({
+  "id": zod.number(),
+  "totalAmount": zod.number(),
+  "status": zod.string(),
+  "paymentStatus": zod.string(),
+  "address": zod.object({
+
+}).passthrough(),
+  "items": zod.array(zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "quantity": zod.number(),
+  "price": zod.number(),
+  "productId": zod.number().nullish(),
+  "kitId": zod.number().nullish()
+})),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary List reviews for a product
+ */
+export const ListProductReviewsParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ListProductReviewsResponseItem = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "productId": zod.number(),
+  "rating": zod.number(),
+  "comment": zod.string(),
+  "beforePhoto": zod.string().nullish(),
+  "afterPhoto": zod.string().nullish(),
+  "isVerified": zod.boolean(),
+  "userName": zod.string(),
+  "createdAt": zod.string()
+})
+export const ListProductReviewsResponse = zod.array(ListProductReviewsResponseItem)
+
+
+/**
+ * @summary Create a review for a product
+ */
+export const CreateReviewParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const CreateReviewBody = zod.object({
+  "rating": zod.number(),
+  "comment": zod.string(),
+  "beforePhoto": zod.string().optional(),
+  "afterPhoto": zod.string().optional()
 })
 
 
