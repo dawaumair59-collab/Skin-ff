@@ -21,6 +21,7 @@ import Profile from "@/pages/Profile";
 import Admin from "@/pages/Admin";
 import Kits from "@/pages/Kits";
 import KitDetail from "@/pages/KitDetail";
+import ForgotPassword from "@/pages/ForgotPassword";
 import SkinTest from "@/pages/SkinTest";
 import SkinTestResult from "@/pages/SkinTestResult";
 import NotFound from "@/pages/not-found";
@@ -86,6 +87,7 @@ function Router() {
       <Route path="/admin">
         <PrivateRoute><Admin /></PrivateRoute>
       </Route>
+      <Route path="/forgot-password" component={ForgotPassword} />
       <Route path="/skin-test/result" component={SkinTestResult} />
       <Route path="/skin-test" component={SkinTest} />
       <Route component={NotFound} />
