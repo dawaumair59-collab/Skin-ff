@@ -64,7 +64,7 @@ function LandingNav() {
   }, []);
 
   const links = [
-    { label: "Take Skin Test", to: "/register" },
+    { label: "Take Skin Test", to: "/skin-test" },
     { label: "Products", to: "/shop" },
     { label: "Kits", to: "/shop" },
     { label: "Science", to: "/register" },
@@ -93,7 +93,7 @@ function LandingNav() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link to="/register">
+          <Link to="/cart">
             <button className="hidden md:flex items-center gap-1 p-2 rounded-lg hover:bg-gray-50 transition-colors" style={{ color: CHARCOAL }}>
               <ShoppingCart className="h-5 w-5" />
             </button>
@@ -180,7 +180,7 @@ function Hero() {
             Get your custom skin kit in 2 minutes.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center md:justify-start">
-            <Link to="/register">
+            <Link to="/skin-test">
               <button
                 className="flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl text-base font-semibold shadow-md hover:shadow-lg transition-all hover:-translate-y-0.5"
                 style={{ background: PEACH, color: "#fff" }}
@@ -649,7 +649,7 @@ function CTABanner() {
         <p className="text-base opacity-80 text-white leading-relaxed">
           Take the free 2-minute skin test and get your personalised kit tailored to your unique skin needs.
         </p>
-        <Link to="/register">
+        <Link to="/skin-test">
           <button
             className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl text-base font-semibold shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5"
             style={{ background: PEACH, color: "#fff" }}

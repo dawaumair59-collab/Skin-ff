@@ -1,0 +1,266 @@
+Create a multi-step Skin Test Quiz page for 
+the skincare platform DermaCure.
+
+Route: /skin-test
+File: client/src/pages/SkinTest.jsx
+
+Design Requirements:
+- One question per screen
+- Smooth slide animation between steps
+- Progress bar at top (shows % complete)
+- Back button on every step
+- Mobile first design
+- Colors: peach #F4A68A, olive #4A5E3A
+
+STEP 1 - Welcome Screen
+Not a question - intro screen:
+- Big emoji: 🧴
+- Title: "Find Your Perfect Skin Routine"
+- Subtitle: "Answer 8 quick questions and 
+  get your personalized skincare kit 
+  recommended by dermatologists"
+- 3 points:
+  ✓ Takes only 2 minutes
+  ✓ 100% Free
+  ✓ Personalized for Indian skin
+- Button: "Start Skin Test →"
+
+STEP 2 - Basic Info
+Question: "Tell us about yourself"
+Fields:
+- Name (text input)
+- Age group (select cards):
+  18-25 | 26-35 | 36-45 | 45+
+- Gender (select cards):
+  Female | Male | Other
+
+STEP 3 - Skin Type
+Question: "What's your skin type?"
+Subtitle: "Choose the one that best 
+describes your skin by afternoon"
+4 option cards with emoji + description:
+
+🫧 Oily
+"Shiny & greasy, large pores, 
+frequent breakouts"
+
+🏜️ Dry  
+"Tight, flaky, rough patches, 
+feels uncomfortable"
+
+🌗 Combination
+"Oily T-zone (forehead, nose, chin) 
+but dry cheeks"
+
+🌸 Sensitive
+"Easily irritated, redness, 
+reacts to new products"
+
+STEP 4 - Main Concerns
+Question: "What are your main 
+skin concerns?"
+Subtitle: "Select all that apply"
+Multi-select cards:
+
+😤 Acne & Pimples
+"Frequent breakouts, blackheads"
+
+🌑 Dark Spots
+"Pigmentation, uneven skin tone"
+
+✨ Dullness
+"Lack of glow, tired looking skin"
+
+🕐 Fine Lines
+"Early signs of aging, wrinkles"
+
+👁️ Dark Circles
+"Under eye darkness, puffiness"
+
+🔵 Large Pores
+"Visibly enlarged pores"
+
+(min 1 selection required)
+
+STEP 5 - Lifestyle
+Question: "Tell us about your lifestyle"
+3 sub-questions:
+
+Sleep per night:
+😴 Less than 6 hrs
+😊 6-8 hours  
+🌟 8+ hours
+
+Daily water intake:
+💧 Less than 4 glasses
+💧💧 4-8 glasses
+💧💧💧 8+ glasses
+
+Diet type:
+🥛 High dairy (milk, cheese, paneer)
+🍭 High sugar (sweets, sodas)
+🥗 Balanced diet
+🥦 Vegan/Plant based
+
+STEP 6 - Internal Health
+Question: "How is your internal health?"
+Subtitle: "Skin health is deeply connected 
+to gut & hormonal health"
+
+Stress level:
+😌 Low - rarely stressed
+😐 Medium - sometimes stressed  
+😰 High - often stressed
+🤯 Very High - always stressed
+
+Digestion:
+✅ Good - no issues
+😤 Bloating & gas
+😣 Constipation
+🔄 Irregular
+
+Hormonal issues:
+❌ No issues
+⚠️ Yes (PCOS/thyroid/hormonal acne)
+❓ Not sure
+
+STEP 7 - Current Routine
+Question: "What's your current 
+skin routine?"
+
+Morning routine:
+❌ None - just water
+🧴 Basic (face wash only)
+✨ Full routine (cleanser, toner, 
+   moisturizer, SPF)
+
+Sunscreen usage:
+☀️ Daily - never skip
+🌤️ Sometimes - when going out
+❌ Never use it
+
+Current skin problems with products:
+✅ Happy with current products
+⚠️ Some products cause breakouts
+❓ Not using any products currently
+
+STEP 8 - Environment
+Question: "Where do you live & 
+work mostly?"
+
+City type:
+🏙️ Metro city 
+   (Mumbai/Delhi/Bangalore etc.)
+🌆 Tier 2 city
+🌿 Small town/Rural area
+
+Daily sun exposure:
+🌑 Minimal (indoors mostly)
+🌤️ Moderate (1-3 hrs outside)
+☀️ High (3+ hrs in sun)
+
+Skin feels different in:
+❄️ Winter (dry/flaky)
+🌧️ Monsoon (oily/breakouts)
+☀️ Summer (very oily)
+🔄 Same throughout year
+
+STEP 9 - Loading/Analysis Screen
+After submit - show this screen:
+- Animated skin analysis graphic
+- Progress steps with checkmarks:
+  ✓ Analyzing skin type...
+  ✓ Checking lifestyle factors...
+  ✓ Evaluating internal health...
+  ⟳ Preparing your kit... (animated)
+- Text: "Our dermatologists are 
+  reviewing your results"
+- Auto redirect to /skin-test/result 
+  after 3 seconds
+
+STEP 10 - Results Page
+Route: /skin-test/result
+File: client/src/pages/SkinTestResult.jsx
+
+Layout:
+
+TOP SECTION:
+- "Your Skin Analysis is Ready! 🎉"
+- Skin type badge (big, colorful)
+- Skin score: circular progress 
+  (e.g. 68/100 "Needs Attention")
+
+DETECTED ISSUES:
+- List of concerns with severity:
+  🔴 High: Acne
+  🟡 Medium: Pigmentation  
+  🟢 Low: Dullness
+
+ROOT CAUSES:
+- Based on answers show likely causes:
+  "Your acne may be linked to:"
+  • High stress levels detected
+  • Dairy-heavy diet
+  • Insufficient sleep
+
+RECOMMENDED KIT:
+- Big card with kit name
+- "Recommended by Dr. [Name], 
+   Dermatologist"
+- Products in kit (3-5 items)
+- Kit price + original price
+- Savings amount highlighted
+- "Get My Kit →" button → /cart
+
+ROUTINE STEPS:
+Morning Routine:
+Step 1 → Step 2 → Step 3
+
+Night Routine:  
+Step 1 → Step 2 → Step 3
+
+DOCTOR NOTE:
+- Doctor avatar (placeholder)
+- "Based on your skin profile, 
+  I recommend..."
+- Short personalized note
+
+BOTTOM CTA:
+- "Get Your Personalized Kit"
+- "Free skin coach included"
+- "30-day money back guarantee"
+
+Implementation:
+
+1. Use React useState for:
+   - currentStep (0-9)
+   - answers object (all responses)
+   - isLoading
+
+2. Store answers in localStorage:
+   skinTestAnswers: { ...all answers }
+
+3. On submit call:
+   POST /api/skintest/submit
+   Send all answers
+   Get recommended kit back
+
+4. If not logged in:
+   After quiz → show login popup
+   "Save your results & get your kit"
+   After login → show results
+
+5. Animations:
+   - Slide left/right between steps
+   - Fade in for each option
+   - Bounce for selected options
+   - Progress bar smooth fill
+
+6. Validation:
+   - Required fields check
+   - Min 1 concern selected
+   - Show error if skipped
+
+Make it feel premium and engaging.
+Every interaction should feel smooth.
+Mobile optimized - large tap targets.

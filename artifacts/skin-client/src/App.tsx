@@ -19,6 +19,8 @@ import Consultations from "@/pages/Consultations";
 import Progress from "@/pages/Progress";
 import Profile from "@/pages/Profile";
 import Admin from "@/pages/Admin";
+import SkinTest from "@/pages/SkinTest";
+import SkinTestResult from "@/pages/SkinTestResult";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -74,6 +76,8 @@ function Router() {
       <Route path="/admin">
         <PrivateRoute><Admin /></PrivateRoute>
       </Route>
+      <Route path="/skin-test/result" component={SkinTestResult} />
+      <Route path="/skin-test" component={SkinTest} />
       <Route component={NotFound} />
     </Switch>
   );
