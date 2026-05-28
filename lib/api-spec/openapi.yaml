@@ -7,6 +7,8 @@ servers:
   - url: /api
     description: Base API path
 tags:
+  - name: admin
+    description: Admin operations (role=admin required)
   - name: health
     description: Health operations
   - name: auth
@@ -617,6 +619,120 @@ paths:
               schema:
                 $ref: "#/components/schemas/Review"
 
+  /admin/dashboard-stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Get admin dashboard statistics
+      responses:
+        "200":
+          description: Admin stats
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/AdminStats"
+
+  /admin/orders:
+    get:
+      operationId: getAdminOrders
+      tags: [admin]
+      summary: Get all orders (admin)
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+      responses:
+        "200":
+          description: All orders
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AdminOrder"
+
+  /admin/orders/{id}/status:
+    put:
+      operationId: updateAdminOrderStatus
+      tags: [admin]
+      summary: Update order status (admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateOrderStatus"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /admin/users:
+    get:
+      operationId: getAdminUsers
+      tags: [admin]
+      summary: Get all users (admin)
+      responses:
+        "200":
+          description: All users
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AdminUser"
+
+  /admin/skin-tests:
+    get:
+      operationId: getAdminSkinTests
+      tags: [admin]
+      summary: Get all skin test results (admin)
+      responses:
+        "200":
+          description: All skin tests
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /admin/products:
+    get:
+      operationId: getAdminProducts
+      tags: [admin]
+      summary: Get all products including inactive (admin)
+      responses:
+        "200":
+          description: All products
+          content:
+            application/json:
+              schema:
+                type: object
+
   /dashboard/summary:
     get:
       operationId: getDashboardSummary
@@ -754,6 +870,78 @@ components:
           type: integer
         createdAt:
           type: string
+        recommendedKit:
+          nullable: true
+          $ref: "#/components/schemas/Kit"
+
+    AdminStats:
+      type: object
+      required: [totalOrders, totalRevenue, totalUsers, pendingOrders, todayOrders, todayRevenue]
+      properties:
+        totalOrders:
+          type: integer
+        totalRevenue:
+          type: number
+        totalUsers:
+          type: integer
+        pendingOrders:
+          type: integer
+        todayOrders:
+          type: integer
+        todayRevenue:
+          type: number
+
+    AdminUser:
+      type: object
+      required: [id, email, fullName, role, createdAt, orderCount, totalSpent]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        fullName:
+          type: string
+        skinType:
+          type: ["string", "null"]
+        role:
+          type: string
+        createdAt:
+          type: string
+        orderCount:
+          type: integer
+        totalSpent:
+          type: number
+
+    AdminOrder:
+      type: object
+      required: [id, status, paymentStatus, totalAmount, createdAt, user, items]
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+        paymentStatus:
+          type: string
+        totalAmount:
+          type: number
+        address:
+          type: object
+        createdAt:
+          type: string
+        user:
+          type: object
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+
+    UpdateOrderStatus:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [pending, confirmed, shipped, delivered, cancelled]
 
     Product:
       type: object

@@ -11,6 +11,7 @@ interface User {
   skinType: string | null;
   skinConcerns: string[];
   age: number | null;
+  role: string;
   createdAt: string;
 }
 

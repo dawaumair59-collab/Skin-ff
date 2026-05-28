@@ -35,7 +35,7 @@ export default function Register() {
       { data: values },
       {
         onSuccess: (data) => {
-          login(data.token, { ...data.user, avatarUrl: data.user.avatarUrl ?? null, skinType: data.user.skinType ?? null, skinConcerns: data.user.skinConcerns ?? [], age: data.user.age ?? null });
+          login(data.token, { ...data.user, avatarUrl: data.user.avatarUrl ?? null, skinType: data.user.skinType ?? null, skinConcerns: data.user.skinConcerns ?? [], age: data.user.age ?? null, role: (data.user as any).role ?? "user" });
           setLocation("/quiz");
         },
         onError: (err: any) => {

@@ -5,6 +5,7 @@
  * Skin Health Platform API
  * OpenAPI spec version: 0.1.0
  */
+import type { Kit } from './kit';
 
 export interface SkinAnalysis {
   id: number;
@@ -13,4 +14,5 @@ export interface SkinAnalysis {
   recommendations: string[];
   score: number;
   createdAt: string;
+  recommendedKit?: Kit | null;
 }

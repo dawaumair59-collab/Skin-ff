@@ -61,6 +61,21 @@ export interface QuizSubmission {
   answers: QuizAnswer[];
 }
 
+export type KitProductsItem = { [key: string]: unknown };
+
+export interface Kit {
+  id: number;
+  name: string;
+  description: string;
+  price: number;
+  /** @nullable */
+  originalPrice?: number | null;
+  concern: string;
+  imageUrl: string;
+  isActive: boolean;
+  products: KitProductsItem[];
+}
+
 export interface SkinAnalysis {
   id: number;
   skinType: string;
@@ -68,6 +83,69 @@ export interface SkinAnalysis {
   recommendations: string[];
   score: number;
   createdAt: string;
+  recommendedKit?: Kit | null;
+}
+
+export interface AdminStats {
+  totalOrders: number;
+  totalRevenue: number;
+  totalUsers: number;
+  pendingOrders: number;
+  todayOrders: number;
+  todayRevenue: number;
+}
+
+export interface AdminUser {
+  id: number;
+  email: string;
+  fullName: string;
+  /** @nullable */
+  skinType?: string | null;
+  role: string;
+  createdAt: string;
+  orderCount: number;
+  totalSpent: number;
+}
+
+export type AdminOrderAddress = { [key: string]: unknown };
+
+export type AdminOrderUser = { [key: string]: unknown };
+
+export interface OrderItem {
+  id: number;
+  name: string;
+  quantity: number;
+  price: number;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  kitId?: number | null;
+}
+
+export interface AdminOrder {
+  id: number;
+  status: string;
+  paymentStatus: string;
+  totalAmount: number;
+  address?: AdminOrderAddress;
+  createdAt: string;
+  user: AdminOrderUser;
+  items: OrderItem[];
+}
+
+export type UpdateOrderStatusStatus = typeof UpdateOrderStatusStatus[keyof typeof UpdateOrderStatusStatus];
+
+
+export const UpdateOrderStatusStatus = {
+  pending: 'pending',
+  confirmed: 'confirmed',
+  shipped: 'shipped',
+  delivered: 'delivered',
+  cancelled: 'cancelled',
+} as const;
+
+export interface UpdateOrderStatus {
+  status: UpdateOrderStatusStatus;
 }
 
 export interface Product {
@@ -86,21 +164,6 @@ export interface Product {
   reviewCount: number;
   stock?: number;
   ingredients?: string[];
-}
-
-export type KitProductsItem = { [key: string]: unknown };
-
-export interface Kit {
-  id: number;
-  name: string;
-  description: string;
-  price: number;
-  /** @nullable */
-  originalPrice?: number | null;
-  concern: string;
-  imageUrl: string;
-  isActive: boolean;
-  products: KitProductsItem[];
 }
 
 export interface CartItem {
@@ -131,17 +194,6 @@ export interface CartItemInput {
 
 export interface CartItemUpdate {
   quantity: number;
-}
-
-export interface OrderItem {
-  id: number;
-  name: string;
-  quantity: number;
-  price: number;
-  /** @nullable */
-  productId?: number | null;
-  /** @nullable */
-  kitId?: number | null;
 }
 
 export type OrderAddress = { [key: string]: unknown };
@@ -282,4 +334,29 @@ category?: string;
 skinType?: string;
 concern?: string;
 };
+
+export type GetAdminStats200 = {
+  success?: boolean;
+  data?: AdminStats;
+};
+
+export type GetAdminOrdersParams = {
+status?: string;
+};
+
+export type GetAdminOrders200 = {
+  success?: boolean;
+  data?: AdminOrder[];
+};
+
+export type UpdateAdminOrderStatus200 = { [key: string]: unknown };
+
+export type GetAdminUsers200 = {
+  success?: boolean;
+  data?: AdminUser[];
+};
+
+export type GetAdminSkinTests200 = { [key: string]: unknown };
+
+export type GetAdminProducts200 = { [key: string]: unknown };
 

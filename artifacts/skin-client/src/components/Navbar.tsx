@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   LayoutDashboard, ShoppingBag, BookOpen, Calendar,
-  TrendingUp, User, LogOut, Leaf, Menu, X, ShoppingCart, Package,
+  TrendingUp, User, LogOut, Leaf, Menu, X, ShoppingCart, Package, ShieldCheck,
 } from "lucide-react";
 import { useState } from "react";
 import { useGetCart, getGetCartQueryKey } from "@workspace/api-client-react";
@@ -98,6 +98,13 @@ export function Navbar() {
                     <Package className="h-4 w-4" /> My orders
                   </Link>
                 </DropdownMenuItem>
+                {user?.role === "admin" && (
+                  <DropdownMenuItem asChild>
+                    <Link to="/admin" className="flex items-center gap-2 cursor-pointer">
+                      <ShieldCheck className="h-4 w-4" /> Admin
+                    </Link>
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={logout} className="text-destructive gap-2 cursor-pointer" data-testid="nav-logout">
                   <LogOut className="h-4 w-4" /> Sign out

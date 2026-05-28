@@ -1,10 +1,60 @@
 import { Router, type IRouter } from "express";
-import { db, quizQuestionsTable, skinAnalysesTable, usersTable } from "@workspace/db";
+import { db, quizQuestionsTable, skinAnalysesTable, usersTable, kitsTable, kitProductsTable, productsTable } from "@workspace/db";
 import { eq, desc } from "drizzle-orm";
 import { requireAuth } from "../middlewares/requireAuth";
 import { SubmitQuizBody } from "@workspace/api-zod";
 
 const router: IRouter = Router();
+
+// ---------------------------------------------------------------------------
+// Kit recommendation logic — maps primary concern to kit concern keyword
+// ---------------------------------------------------------------------------
+const CONCERN_TO_KIT: Record<string, string> = {
+  acne: "Acne",
+  hyperpigmentation: "Hyperpigmentation",
+  dullness: "Hyperpigmentation",
+  "anti-aging": "Anti-aging",
+  sensitivity: "Sensitivity",
+  dryness: "Sensitivity",
+};
+
+async function recommendKit(concerns: string[]) {
+  const kits = await db.select().from(kitsTable).where(eq(kitsTable.isActive, true));
+  if (!kits.length) return null;
+
+  // Find the first kit whose concern matches any of the user's concerns
+  for (const concern of concerns) {
+    const target = CONCERN_TO_KIT[concern];
+    if (target) {
+      const match = kits.find(k => k.concern.toLowerCase() === target.toLowerCase());
+      if (match) {
+        const kitProds = await db
+          .select({ product: productsTable })
+          .from(kitProductsTable)
+          .innerJoin(productsTable, eq(kitProductsTable.productId, productsTable.id))
+          .where(eq(kitProductsTable.kitId, match.id));
+        return {
+          id: match.id,
+          name: match.name,
+          description: match.description,
+          price: parseFloat(match.price),
+          originalPrice: match.originalPrice ? parseFloat(match.originalPrice) : null,
+          concern: match.concern,
+          imageUrl: match.imageUrl,
+          products: kitProds.map(({ product: p }) => ({
+            id: p.id,
+            name: p.name,
+            brand: p.brand,
+            category: p.category,
+            imageUrl: p.imageUrl,
+            price: parseFloat(p.price),
+          })),
+        };
+      }
+    }
+  }
+  return null;
+}
 
 function analyzeSkin(answers: Array<{ questionId: number; answer: string }>): {
   skinType: string;
@@ -14,19 +64,16 @@ function analyzeSkin(answers: Array<{ questionId: number; answer: string }>): {
 } {
   const answerMap = Object.fromEntries(answers.map(a => [a.questionId, a.answer]));
 
-  // Simple rule-based analysis
   let skinType = "combination";
   const concerns: string[] = [];
   const recommendations: string[] = [];
 
-  // Determine skin type from question 1 (feel after cleansing)
   const feel = answerMap[1]?.toLowerCase() ?? "";
   if (feel.includes("oily") || feel.includes("shiny")) skinType = "oily";
   else if (feel.includes("tight") || feel.includes("dry")) skinType = "dry";
   else if (feel.includes("normal") || feel.includes("balanced")) skinType = "normal";
   else skinType = "combination";
 
-  // Determine concerns from question 2 (main concerns)
   const concern = answerMap[2]?.toLowerCase() ?? "";
   if (concern.includes("acne") || concern.includes("breakout")) concerns.push("acne");
   if (concern.includes("dark") || concern.includes("pigment")) concerns.push("hyperpigmentation");
@@ -35,7 +82,7 @@ function analyzeSkin(answers: Array<{ questionId: number; answer: string }>): {
   if (concern.includes("dull") || concern.includes("uneven")) concerns.push("dullness");
   if (concerns.length === 0) concerns.push("general care");
 
-  // Recommendations based on skin type
+  // Skin-type recommendations
   if (skinType === "oily") {
     recommendations.push("Use a gentle foaming cleanser twice daily");
     recommendations.push("Apply a lightweight, oil-free moisturizer");
@@ -54,6 +101,7 @@ function analyzeSkin(answers: Array<{ questionId: number; answer: string }>): {
     recommendations.push("Use targeted treatments for T-zone");
   }
 
+  // Concern-specific recommendations
   if (concerns.includes("acne")) {
     recommendations.push("Incorporate salicylic acid or benzoyl peroxide");
     recommendations.push("Avoid touching your face throughout the day");
@@ -65,6 +113,10 @@ function analyzeSkin(answers: Array<{ questionId: number; answer: string }>): {
   if (concerns.includes("anti-aging")) {
     recommendations.push("Add retinol to your evening routine");
     recommendations.push("Use peptide-rich eye cream");
+  }
+  if (concerns.includes("sensitivity") || concerns.includes("dryness")) {
+    recommendations.push("Look for fragrance-free, minimal ingredient formulas");
+    recommendations.push("Strengthen your barrier with ceramide moisturizer");
   }
 
   const score = Math.min(100, Math.max(40, 75 - concerns.length * 5 + (skinType === "normal" ? 10 : 0)));
@@ -114,6 +166,9 @@ router.post("/quiz/submit", requireAuth, async (req, res): Promise<void> => {
     })
     .returning();
 
+  // Recommend a kit based on primary concern
+  const recommendedKit = await recommendKit(analysis.concerns);
+
   res.json({
     id: result.id,
     skinType: result.skinType,
@@ -121,6 +176,7 @@ router.post("/quiz/submit", requireAuth, async (req, res): Promise<void> => {
     recommendations: result.recommendations ?? [],
     score: result.score,
     createdAt: result.createdAt.toISOString(),
+    recommendedKit,
   });
 });
 
@@ -137,6 +193,9 @@ router.get("/quiz/analysis", requireAuth, async (req, res): Promise<void> => {
     return;
   }
 
+  // Re-compute recommended kit from stored concerns
+  const recommendedKit = await recommendKit(analysis.concerns ?? []);
+
   res.json({
     id: analysis.id,
     skinType: analysis.skinType,
@@ -144,6 +203,7 @@ router.get("/quiz/analysis", requireAuth, async (req, res): Promise<void> => {
     recommendations: analysis.recommendations ?? [],
     score: analysis.score,
     createdAt: analysis.createdAt.toISOString(),
+    recommendedKit,
   });
 });
 

@@ -1,0 +1,153 @@
+Create complete REST API in Express for the 
+skincare platform.
+
+Create these route files in server/routes/:
+
+1. auth.routes.js
+POST /api/auth/sync-user
+→ After Supabase signup, save user to Prisma DB
+→ Body: { supabaseId, name, email, phone }
+
+GET /api/auth/me (protected)
+→ Return user profile from Prisma DB
+
+2. skintest.routes.js
+POST /api/skintest/submit
+→ Save quiz answers to DB
+→ Algorithm to recommend kit based on answers:
+  - Acne concerns → Acne Control Kit
+  - Pigmentation → Glow & Pigmentation Kit
+  - Aging concerns → Anti-Aging Kit
+  - Sensitive → Sensitive Skin Kit
+→ Return recommended kit with products
+
+GET /api/skintest/result/:userId
+→ Return latest skin test result
+
+3. products.routes.js
+GET /api/products
+→ All active products
+→ Query params: ?category=SERUM&concern=ACNE
+→ Filter by category and concern
+
+GET /api/products/:id
+→ Single product with reviews
+
+POST /api/products (admin only)
+→ Create new product
+
+PUT /api/products/:id (admin only)
+→ Update product
+
+DELETE /api/products/:id (admin only)
+→ Soft delete (isActive = false)
+
+4. kits.routes.js
+GET /api/kits
+→ All active kits with products
+
+GET /api/kits/:id
+→ Single kit with full product details
+
+5. cart.routes.js
+GET /api/cart (protected)
+→ Get user cart with product details
+
+POST /api/cart/add (protected)
+→ Add item to cart
+→ Body: { productId, quantity }
+→ If item exists, increase quantity
+
+DELETE /api/cart/remove/:productId (protected)
+→ Remove item from cart
+
+PUT /api/cart/update (protected)
+→ Update item quantity
+
+6. orders.routes.js
+POST /api/orders/create (protected)
+→ Create order from cart
+→ Clear cart after order
+→ Body: { address, paymentMethod }
+
+GET /api/orders/my-orders (protected)
+→ All orders of logged in user
+
+GET /api/orders/:id (protected)
+→ Single order details
+
+7. admin.routes.js (admin only)
+GET /api/admin/dashboard-stats
+→ Return:
+  {
+    totalOrders,
+    totalRevenue,
+    totalUsers,
+    pendingOrders,
+    todayOrders,
+    todayRevenue
+  }
+
+GET /api/admin/orders
+→ All orders with user details
+→ Query: ?status=PENDING
+
+PUT /api/admin/orders/:id/status
+→ Update order status
+→ Body: { status }
+
+GET /api/admin/users
+→ All users with order count
+
+GET /api/admin/skin-tests
+→ All skin test results
+
+8. reviews.routes.js
+POST /api/reviews (protected)
+→ Add review to product
+→ Body: { productId, rating, comment }
+
+GET /api/reviews/:productId
+→ All reviews for a product
+
+Setup:
+
+1. Create server/middleware/auth.js:
+→ Verify Supabase JWT token
+→ Use SUPABASE_SERVICE_ROLE_KEY
+→ Get user from Prisma by supabaseId
+→ Attach to req.user
+
+2. Create server/middleware/admin.js:
+→ Check req.user.role === 'ADMIN'
+→ Return 403 if not admin
+
+3. Create server/lib/supabase.js:
+→ Supabase admin client
+→ Use SUPABASE_SERVICE_ROLE_KEY
+
+4. Create server/lib/prisma.js:
+→ Prisma client singleton
+
+5. Add error handling middleware:
+→ 400 for validation errors
+→ 401 for auth errors
+→ 403 for permission errors
+→ 404 for not found
+→ 500 for server errors
+
+6. Add to server/index.js:
+→ All routes mounted
+→ CORS enabled for frontend
+→ JSON body parser
+→ Error handler last
+
+Important:
+- Use Supabase Auth JWT verification
+- All protected routes need valid 
+  Supabase session token
+- Admin routes need ADMIN role
+- Use async/await with try/catch
+- Return consistent JSON responses:
+  { success: true, data: {} }
+  { success: false, error: "message" }

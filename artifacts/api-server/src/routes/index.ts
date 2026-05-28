@@ -11,6 +11,7 @@ import progressRouter from "./progress";
 import cartRouter from "./cart";
 import ordersRouter from "./orders";
 import reviewsRouter from "./reviews";
+import adminRouter from "./admin";
 
 const router: IRouter = Router();
 
@@ -26,5 +27,6 @@ router.use(progressRouter);
 router.use(cartRouter);
 router.use(ordersRouter);
 router.use(reviewsRouter);
+router.use(adminRouter);
 
 export default router;

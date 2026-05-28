@@ -11,6 +11,7 @@ export const usersTable = pgTable("users", {
   skinType: text("skin_type"),
   skinConcerns: text("skin_concerns").array().default([]),
   age: integer("age"),
+  role: text("role").notNull().default("user"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });

@@ -113,7 +113,20 @@ export const SubmitQuizResponse = zod.object({
   "concerns": zod.array(zod.string()),
   "recommendations": zod.array(zod.string()),
   "score": zod.number(),
-  "createdAt": zod.string()
+  "createdAt": zod.string(),
+  "recommendedKit": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "price": zod.number(),
+  "originalPrice": zod.number().nullish(),
+  "concern": zod.string(),
+  "imageUrl": zod.string(),
+  "isActive": zod.boolean(),
+  "products": zod.array(zod.object({
+
+}).passthrough())
+}).nullish()
 })
 
 
@@ -126,7 +139,20 @@ export const GetMyAnalysisResponse = zod.object({
   "concerns": zod.array(zod.string()),
   "recommendations": zod.array(zod.string()),
   "score": zod.number(),
-  "createdAt": zod.string()
+  "createdAt": zod.string(),
+  "recommendedKit": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "price": zod.number(),
+  "originalPrice": zod.number().nullish(),
+  "concern": zod.string(),
+  "imageUrl": zod.string(),
+  "isActive": zod.boolean(),
+  "products": zod.array(zod.object({
+
+}).passthrough())
+}).nullish()
 })
 
 
@@ -646,6 +672,105 @@ export const CreateReviewBody = zod.object({
 
 
 /**
+ * @summary Get admin dashboard statistics
+ */
+export const GetAdminStatsResponse = zod.object({
+  "success": zod.boolean().optional(),
+  "data": zod.object({
+  "totalOrders": zod.number(),
+  "totalRevenue": zod.number(),
+  "totalUsers": zod.number(),
+  "pendingOrders": zod.number(),
+  "todayOrders": zod.number(),
+  "todayRevenue": zod.number()
+}).optional()
+})
+
+
+/**
+ * @summary Get all orders (admin)
+ */
+export const GetAdminOrdersQueryParams = zod.object({
+  "status": zod.coerce.string().optional()
+})
+
+export const GetAdminOrdersResponse = zod.object({
+  "success": zod.boolean().optional(),
+  "data": zod.array(zod.object({
+  "id": zod.number(),
+  "status": zod.string(),
+  "paymentStatus": zod.string(),
+  "totalAmount": zod.number(),
+  "address": zod.object({
+
+}).passthrough().optional(),
+  "createdAt": zod.string(),
+  "user": zod.object({
+
+}).passthrough(),
+  "items": zod.array(zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "quantity": zod.number(),
+  "price": zod.number(),
+  "productId": zod.number().nullish(),
+  "kitId": zod.number().nullish()
+}))
+})).optional()
+})
+
+
+/**
+ * @summary Update order status (admin)
+ */
+export const UpdateAdminOrderStatusParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateAdminOrderStatusBody = zod.object({
+  "status": zod.enum(['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'])
+})
+
+export const UpdateAdminOrderStatusResponse = zod.object({
+
+}).passthrough()
+
+
+/**
+ * @summary Get all users (admin)
+ */
+export const GetAdminUsersResponse = zod.object({
+  "success": zod.boolean().optional(),
+  "data": zod.array(zod.object({
+  "id": zod.number(),
+  "email": zod.string(),
+  "fullName": zod.string(),
+  "skinType": zod.string().nullish(),
+  "role": zod.string(),
+  "createdAt": zod.string(),
+  "orderCount": zod.number(),
+  "totalSpent": zod.number()
+})).optional()
+})
+
+
+/**
+ * @summary Get all skin test results (admin)
+ */
+export const GetAdminSkinTestsResponse = zod.object({
+
+}).passthrough()
+
+
+/**
+ * @summary Get all products including inactive (admin)
+ */
+export const GetAdminProductsResponse = zod.object({
+
+}).passthrough()
+
+
+/**
  * @summary Get dashboard summary stats for the current user
  */
 export const GetDashboardSummaryResponse = zod.object({
@@ -659,7 +784,20 @@ export const GetDashboardSummaryResponse = zod.object({
   "concerns": zod.array(zod.string()),
   "recommendations": zod.array(zod.string()),
   "score": zod.number(),
-  "createdAt": zod.string()
+  "createdAt": zod.string(),
+  "recommendedKit": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "price": zod.number(),
+  "originalPrice": zod.number().nullish(),
+  "concern": zod.string(),
+  "imageUrl": zod.string(),
+  "isActive": zod.boolean(),
+  "products": zod.array(zod.object({
+
+}).passthrough())
+}).nullish()
 }),
   "recentProgress": zod.array(zod.object({
   "id": zod.number(),

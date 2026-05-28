@@ -18,6 +18,7 @@ import Routines from "@/pages/Routines";
 import Consultations from "@/pages/Consultations";
 import Progress from "@/pages/Progress";
 import Profile from "@/pages/Profile";
+import Admin from "@/pages/Admin";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -69,6 +70,9 @@ function Router() {
       </Route>
       <Route path="/profile">
         <PrivateRoute><Profile /></PrivateRoute>
+      </Route>
+      <Route path="/admin">
+        <PrivateRoute><Admin /></PrivateRoute>
       </Route>
       <Route component={NotFound} />
     </Switch>
