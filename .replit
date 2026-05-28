@@ -30,3 +30,8 @@ externalPort = 80
 [[ports]]
 localPort = 20497
 externalPort = 3000
+
+[userenv]
+
+[userenv.shared]
+JWT_SECRET = "2aed404a00c14c5799f434f8ea234f2ef4b0599a74bc890a7a3908351c082f0d"

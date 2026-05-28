@@ -19,6 +19,8 @@ import Consultations from "@/pages/Consultations";
 import Progress from "@/pages/Progress";
 import Profile from "@/pages/Profile";
 import Admin from "@/pages/Admin";
+import Kits from "@/pages/Kits";
+import KitDetail from "@/pages/KitDetail";
 import SkinTest from "@/pages/SkinTest";
 import SkinTestResult from "@/pages/SkinTestResult";
 import NotFound from "@/pages/not-found";
@@ -60,6 +62,14 @@ function Router() {
       </Route>
       <Route path="/products">
         <PrivateRoute><Products /></PrivateRoute>
+      </Route>
+      <Route path="/kits/:id">
+        {() => (
+          <PrivateRoute><KitDetail /></PrivateRoute>
+        )}
+      </Route>
+      <Route path="/kits">
+        <PrivateRoute><Kits /></PrivateRoute>
       </Route>
       <Route path="/routines">
         <PrivateRoute><Routines /></PrivateRoute>
