@@ -1,0 +1,211 @@
+Create a beautiful, professional Homepage for 
+the skincare platform called "DermaCure".
+
+Design: Clean, luxurious, dermatologist-trusted.
+Colors: 
+- Background: #FAFAF8 (off white)
+- Primary: #F4A68A (peach)
+- Accent: #4A5E3A (olive green)
+- Text: #1C1C1C (charcoal)
+
+Create client/src/pages/Home.jsx with 
+these sections:
+
+1. NAVBAR
+- Logo: "DermaCure" left side
+- Nav links: 
+  Take Skin Test | Products | Kits | 
+  Science | Stories
+- Right side: 
+  Cart icon (with item count badge) | 
+  Login button
+- Sticky on scroll
+- Mobile: hamburger menu
+- White background with subtle shadow
+
+2. HERO SECTION
+- Big headline: 
+  "Clear Skin Starts From Within"
+- Subtext: 
+  "India's first personalized skincare 
+  combining Dermatology, Ayurveda & 
+  Nutrition. Get your custom skin kit 
+  in 2 minutes."
+- Two buttons:
+  PRIMARY: "Take Free Skin Test →"
+  → links to /skin-test
+  SECONDARY: "View Plans"
+  → links to /kits
+- Background: soft peach gradient
+- Right side: glowing skin illustration
+  (use a placeholder div with gradient)
+- Fully responsive
+
+3. TRUST BAR
+Animated scrolling bar with:
+- ✓ 10,000+ Happy Customers
+- ✓ Dermatologist Approved
+- ✓ 4.7★ Average Rating
+- ✓ Free Skin Coach
+- ✓ 30-Day Money Back
+- ✓ Made in India 🇮🇳
+
+4. HOW IT WORKS
+Title: "Your Journey to Clear Skin"
+3 steps with icons and connecting line:
+
+Step 1: 🧪 Take Skin Test
+"Answer 8 simple questions about 
+your skin, lifestyle & diet"
+
+Step 2: 💊 Get Custom Kit  
+"Our dermatologists create your 
+personalized skincare routine"
+
+Step 3: ✨ See Results
+"Follow your routine and see 
+visible results in 30 days"
+
+5. SKIN CONCERNS SECTION
+Title: "What's Your Skin Concern?"
+6 clickable cards:
+
+- 🫧 Acne & Pimples
+  → /products?concern=ACNE
+- 🌑 Pigmentation
+  → /products?concern=PIGMENTATION  
+- ✨ Dullness & Glow
+  → /products?concern=DULLNESS
+- 🕐 Anti-Aging
+  → /products?concern=AGING
+- 💧 Dry & Sensitive
+  → /products?concern=SENSITIVE
+- 👁️ Dark Circles
+  → /products?concern=DARK_CIRCLES
+
+Cards: hover effect, icon, title, 
+"Shop Now →" text
+
+6. FEATURED PRODUCTS
+Title: "Bestsellers"
+Fetch from GET /api/products (first 4)
+Show loading skeleton while fetching
+
+Product card:
+- Product image (placeholder)
+- Concern tags (small badges)
+- Product name
+- Star rating
+- Price (₹) + Original price crossed
+- "Add to Cart" button
+- Hover: slight scale up
+
+7. KITS SECTION
+Title: "Personalized Skin Kits"
+Fetch from GET /api/kits
+Show 3-4 kit cards:
+
+Kit card:
+- Kit name & concern badge
+- Description
+- Products included (small icons)
+- Price vs Original price
+- "Get This Kit" button → /kits/:id
+- "Most Popular" badge on Acne kit
+
+8. BEFORE/AFTER SECTION
+Title: "Real Results, Real People"
+3 cards with:
+- Split image placeholder 
+  (before left, after right)
+- Customer name
+- Concern: "Acne | 60 days"
+- Star rating
+- Short quote
+
+Subtle background: light peach
+
+9. REVIEWS SECTION
+Title: "10,000+ Happy Customers"
+Overall rating display: 4.7/5 ⭐
+Progress bars: 
+5★ ████████ 72%
+4★ █████ 18%
+3★ ██ 7%
+2★ █ 2%
+1★ █ 1%
+
+3 Review cards:
+- Avatar (initials)
+- Name & city
+- Star rating
+- Concern tag
+- Review text
+- "Verified Purchase" badge
+
+10. SCIENCE SECTION
+Title: "The 3-Science Formula"
+3 columns:
+
+🔬 Dermatology
+"Clinically proven ingredients 
+like Niacinamide, Retinol & 
+Vitamin C"
+
+🌿 Ayurveda  
+"Ancient herbs like Turmeric, 
+Neem & Manjistha for deep healing"
+
+🥗 Nutrition
+"Inside-out approach — gut health 
+equals clear skin"
+
+11. CTA BANNER
+Background: olive green #4A5E3A
+Text: "Ready for Clear Skin?" (white)
+Subtext: "Take the free 2-minute 
+skin test and get your personalized kit"
+Button: "Start Free Skin Test" (peach)
+
+12. FOOTER
+- Logo + tagline
+- Links columns:
+  Company: About | Blog | Careers
+  Products: All Products | Kits | Offers
+  Support: Contact | FAQ | Returns
+  Legal: Privacy | Terms
+- Social icons: Instagram | YouTube | 
+  Facebook | WhatsApp
+- Bottom: "© 2024 DermaCure. 
+  Made with ❤️ in India"
+
+Also create:
+- client/src/components/Navbar.jsx
+  (used on all pages)
+- client/src/components/Footer.jsx
+  (used on all pages)
+- client/src/components/ProductCard.jsx
+  (reusable product card)
+- client/src/App.jsx with React Router:
+  / → Home
+  /skin-test → SkinTest (placeholder)
+  /products → Products (placeholder)
+  /kits → Kits (placeholder)
+  /login → Login (placeholder)
+  /register → Register (placeholder)
+  /dashboard → Dashboard (placeholder)
+  /cart → Cart (placeholder)
+  /checkout → Checkout (placeholder)
+  /admin → Admin (placeholder)
+
+Make everything fully responsive.
+Use Tailwind CSS throughout.
+Add smooth scroll behavior.
+Add fade-in animations on scroll
+using Intersection Observer.
+
+WhatsApp floating button:
+Bottom right corner
+Green color
+Icon + "Chat with us"
+Links to: https://wa.me/919999999999
